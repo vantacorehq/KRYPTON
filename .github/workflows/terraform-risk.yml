@@ -1,0 +1,49 @@
+name: KRYPTON Terraform Risk Gate
+
+on:
+  workflow_call:
+    inputs:
+      plan_file:
+        description: Path to Terraform plan JSON in the caller repository
+        required: true
+        type: string
+      fail_on:
+        description: Fail when the deterministic risk score reaches this threshold
+        required: false
+        default: 60
+        type: number
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout caller repository
+        uses: actions/checkout@v4
+
+      - name: Checkout KRYPTON
+        uses: actions/checkout@v4
+        with:
+          repository: vantacorehq/KRYPTON
+          ref: main
+          path: .krypton-src
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++ pkg-config libjson-c-dev
+
+      - name: Build KRYPTON
+        run: |
+          cmake -S .krypton-src -B .krypton-src/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build .krypton-src/build --parallel
+
+      - name: Analyze Terraform plan
+        env:
+          PLAN_FILE: ${{ inputs.plan_file }}
+          FAIL_ON: ${{ inputs.fail_on }}
+        run: |
+          test -f "$PLAN_FILE" || { echo "Terraform plan JSON not found: $PLAN_FILE" >&2; exit 2; }
+          ./.krypton-src/build/krypton --json --fail-on "$FAIL_ON" "$PLAN_FILE"
