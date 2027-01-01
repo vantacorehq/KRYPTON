@@ -89,6 +89,24 @@ Deterministic risk scoring
 CI threshold decision
 ```
 
+## GitHub Actions integration
+
+Call KRYPTON as a reusable workflow after producing a Terraform plan JSON file:
+
+```yaml
+name: Terraform risk
+on: [workflow_dispatch, pull_request]
+
+jobs:
+  risk:
+    uses: vantacorehq/KRYPTON/.github/workflows/terraform-risk.yml@main
+    with:
+      plan_file: artifacts/tfplan.json
+      fail_on: 60
+```
+
+The caller workflow must create `artifacts/tfplan.json` before this job runs (for example, in a preceding job and pass it as an artifact). KRYPTON builds from source in the runner; the threshold is an action-weight score, not a probability estimate. A score at or above the threshold intentionally fails the job with exit code 3.
+
 ## Scope
 KRYPTON inspects before/after structures for changed paths and unknown-after paths. Blast radius is derived only from explicit `depends_on` declarations; implicit dependencies are not inferred. It does not load custom policy packs or approve/apply infrastructure. Scores are operational heuristics, not provider-aware impact predictions. CI currently targets Ubuntu.
 
