@@ -7,6 +7,11 @@ on:
         description: Path to Terraform plan JSON in the caller repository
         required: true
         type: string
+      artifact_name:
+        description: Name of the Terraform plan JSON artifact uploaded by the caller
+        required: false
+        default: terraform-plan
+        type: string
       fail_on:
         description: Fail when the deterministic risk score reaches this threshold
         required: false
@@ -22,6 +27,12 @@ jobs:
     steps:
       - name: Checkout caller repository
         uses: actions/checkout@v4
+
+      - name: Download Terraform plan artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: .
 
       - name: Checkout KRYPTON
         uses: actions/checkout@v4
