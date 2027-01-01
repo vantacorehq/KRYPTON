@@ -45,6 +45,9 @@ Score is an auditable action-weight sum, not a probability of outage.
 Default threshold: 60. Exit codes: 0 accepted, 2 invalid input or usage, 3 threshold reached.
 
 ## Architecture
+
+<p align="center"><img src="assets/architecture.svg" alt="KRYPTON analysis pipeline" width="100%"></p>
+
 ```text
 Terraform plan JSON
         |
