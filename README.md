@@ -91,21 +91,35 @@ CI threshold decision
 
 ## GitHub Actions integration
 
-Call KRYPTON as a reusable workflow after producing a Terraform plan JSON file:
+Produce the plan JSON in one job, upload it as an artifact, then call the reusable workflow. The example assumes your Terraform setup and credentials are already configured:
 
 ```yaml
 name: Terraform risk
 on: [workflow_dispatch, pull_request]
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Configure Terraform and credentials before these commands.
+      - run: terraform plan -out=tfplan
+      - run: terraform show -json tfplan > tfplan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: terraform-plan
+          path: tfplan.json
+
   risk:
+    needs: plan
     uses: vantacorehq/KRYPTON/.github/workflows/terraform-risk.yml@main
     with:
-      plan_file: artifacts/tfplan.json
+      artifact_name: terraform-plan
+      plan_file: tfplan.json
       fail_on: 60
 ```
 
-The caller workflow must create `artifacts/tfplan.json` before this job runs (for example, in a preceding job and pass it as an artifact). KRYPTON builds from source in the runner; the threshold is an action-weight score, not a probability estimate. A score at or above the threshold intentionally fails the job with exit code 3.
+The reusable workflow downloads the artifact, builds KRYPTON from source, and analyzes the supplied JSON. The threshold is an action-weight score, not a probability estimate. A score at or above the threshold intentionally fails the job with exit code 3. Terraform plan JSON can contain sensitive values; restrict artifact access and retention accordingly.
 
 ## Scope
 KRYPTON inspects before/after structures for changed paths and unknown-after paths. Blast radius is derived only from explicit `depends_on` declarations; implicit dependencies are not inferred. It does not load custom policy packs or approve/apply infrastructure. Scores are operational heuristics, not provider-aware impact predictions. CI currently targets Ubuntu.
