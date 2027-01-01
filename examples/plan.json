@@ -1,0 +1,8 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {"address":"aws_db_instance.primary","type":"aws_db_instance","name":"primary","depends_on":["aws_subnet.private","aws_security_group.db"],"change":{"actions":["delete","create"]}},
+    {"address":"aws_s3_bucket.audit","type":"aws_s3_bucket","name":"audit","change":{"actions":["delete"]}},
+    {"address":"aws_iam_role.runtime","type":"aws_iam_role","name":"runtime","change":{"actions":["update"]}}
+  ]
+}
