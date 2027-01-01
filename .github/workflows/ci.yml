@@ -17,5 +17,16 @@ jobs:
         run: cmake --build build --parallel
       - name: Test
         run: ctest --test-dir build --output-on-failure
-      - name: Smoke test
+      - name: Smoke test (JSON)
         run: ./build/krypton --json --fail-on 200 examples/plan.json
+      - name: Smoke test (terminal report and threshold)
+        shell: bash
+        run: |
+          set +e
+          ./build/krypton examples/plan.json
+          status=$?
+          set -e
+          if [ "$status" -ne 3 ]; then
+            echo "Expected exit code 3 at the default threshold; got $status" >&2
+            exit 1
+          fi
