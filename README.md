@@ -30,9 +30,9 @@ ctest --test-dir build --output-on-failure
 terraform show -json tfplan | ./build/krypton --json -
 ```
 
-## Terminal report
+## Expected terminal report
 
-The checked-in fixture contains one replacement (45), one deletion (60) and one update (10). The deterministic report is:
+For the checked-in fixture, the action weights produce one replacement (45), one deletion (60) and one update (10), for a total score of 115:
 
 ```text
 KRYPTON | Terraform change risk
@@ -47,7 +47,7 @@ aws_iam_role.runtime [update]
 [critical] PLAN — Plan score meets or exceeds configured failure threshold. (115)
 ```
 
-This fixture reaches the default threshold of 60, so the command intentionally exits with status **3**. CI runs the same text command and asserts that exit status.
+The fixture reaches the default threshold of 60, so the command is expected to exit with status **3**. CI is configured to execute the text command and assert that exit status. This is the deterministic expected output from the checked-in fixture, not a claim that a hosted CI run has already completed.
 
 ## Risk model
 Score is an auditable action-weight sum, not a probability of outage.
