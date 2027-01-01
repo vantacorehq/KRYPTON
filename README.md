@@ -26,9 +26,28 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ./build/krypton examples/plan.json
-./build/krypton --json --fail-on 60 examples/plan.json
+./build/krypton --json --fail-on 200 examples/plan.json
 terraform show -json tfplan | ./build/krypton --json -
 ```
+
+## Terminal report
+
+The checked-in fixture contains one replacement (45), one deletion (60) and one update (10). The deterministic report is:
+
+```text
+KRYPTON | Terraform change risk
+Score 115 / severity critical
+Create 0 Update 1 Replace 1 Delete 1 Read 0 No-op 0 Forget 0
+aws_db_instance.primary [replace]
+aws_s3_bucket.audit [delete]
+aws_iam_role.runtime [update]
+[medium] aws_db_instance.primary — Resource will be replaced; review replacement semantics. (45)
+[high] aws_s3_bucket.audit — Resource will be destroyed. (60)
+[low] aws_iam_role.runtime — Resource attributes will change. (10)
+[critical] PLAN — Plan score meets or exceeds configured failure threshold. (115)
+```
+
+This fixture reaches the default threshold of 60, so the command intentionally exits with status **3**. CI runs the same text command and asserts that exit status.
 
 ## Risk model
 Score is an auditable action-weight sum, not a probability of outage.
@@ -77,6 +96,9 @@ KRYPTON inspects before/after structures for changed paths and unknown-after pat
 - No cloud credentials or network access required by the analyzer.
 - Attribute values are excluded from reports.
 - Terraform plan files remain sensitive artifacts; handle them accordingly.
+
+## Benchmarks
+No throughput or latency figures are published yet. Benchmark numbers will be added only after running a reproducible workload on a documented machine; unmeasured figures would be misleading.
 
 ## License
 MIT.
