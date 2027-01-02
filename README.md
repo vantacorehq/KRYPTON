@@ -15,7 +15,7 @@ KRYPTON turns Terraform plan JSON into a deterministic, explainable risk report 
 - Scores actions with a transparent weighted model.
 - Reports changed attribute paths and unknown-after paths without exposing values.
 - Preserves declared dependency edges and computes transitive downstream impact.
-- Emits text or JSON; configurable threshold returns exit code 3.
+- Emits text, JSON or SARIF 2.1.0; configurable threshold returns exit code 3.
 - Runs locally and never applies infrastructure or calls cloud APIs.
 
 ## Quick start
@@ -27,7 +27,8 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ./build/krypton examples/plan.json
 ./build/krypton --json --fail-on 200 examples/plan.json
-terraform show -json tfplan | ./build/krypton --json -
+./build/krypton --sarif --fail-on 200 examples/plan.json > krypton.sarif
+terraform show -json tfplan | ./build/krypton --sarif --fail-on 200 -
 ```
 
 ## Expected terminal report
@@ -63,6 +64,9 @@ Score is an auditable action-weight sum, not a probability of outage.
 
 Default threshold: 60. Exit codes: 0 accepted, 2 invalid input or usage, 3 threshold reached.
 
+## SARIF and code scanning
+`--sarif` emits a SARIF 2.1.0 document with stable rule identifiers, severity levels, resource logical locations and score metadata. The output can be uploaded to GitHub Code Scanning with `github/codeql-action/upload-sarif` after the KRYPTON command completes. Keep Terraform plan artifacts access-controlled: plan JSON may contain sensitive values even though KRYPTON's report omits them.
+
 ## Architecture
 
 <p align="center"><img src="assets/architecture.svg" alt="KRYPTON analysis pipeline" width="100%"></p>
@@ -84,6 +88,7 @@ Deterministic risk scoring
         |
         +----> Text report
         +----> JSON report
+        +----> SARIF 2.1.0
         |
         v
 CI threshold decision

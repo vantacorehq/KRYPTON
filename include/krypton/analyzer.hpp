@@ -12,5 +12,6 @@ struct Options { int fail_on_score{60}; bool strict_unknown_actions{true}; };
 Report analyze(std::string_view input, const Options& options = {});
 std::string to_json(const Report& report);
 std::string to_text(const Report& report);
+std::string to_sarif(const Report& report);
 std::string severity_name(Severity severity);
 }

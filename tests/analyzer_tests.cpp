@@ -46,8 +46,13 @@ int main() {
     check(impact.resources[0].blast_radius.size() == 2, "transitive dependency blast radius");
     const auto json = krypton::to_json(impact);
     check(json.find("changed_paths") != std::string::npos && json.find("blast_radius") != std::string::npos, "JSON serialization");
+    const auto sarif = krypton::to_sarif(impact);
+    check(sarif.find("\"version\": \"2.1.0\"") != std::string::npos, "SARIF 2.1.0 envelope");
+    check(sarif.find("\"ruleId\":\"RESOURCE_UPDATE\"") != std::string::npos, "SARIF rule mapping");
+    check(sarif.find("\"name\":\"vpc\"") != std::string::npos, "SARIF resource location");
+    check(sarif.find("\"executionSuccessful\": true") != std::string::npos, "SARIF invocation status");
 
     if (failures) return EXIT_FAILURE;
-    std::cout << "All 14 KRYPTON checks passed\n";
+    std::cout << "All 18 KRYPTON checks passed\n";
     return EXIT_SUCCESS;
 }
